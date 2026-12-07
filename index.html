@@ -1,0 +1,1353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chaos Speak 120 - Interactive ESL Lesson</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+    /* Custom scrollbar for vocab bank */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 selection:bg-fuchsia-500 selection:text-white flex flex-col">
+
+  <!-- ==========================================
+       TOP NAVIGATION & LESSON PACING BAR
+  ========================================== -->
+  <header class="sticky top-0 z-40 bg-slate-900/90 backdrop-blur-md border-b border-slate-800 px-4 py-3 shadow-lg">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Title -->
+      <div class="flex items-center gap-2.5">
+        <div class="bg-gradient-to-tr from-fuchsia-600 to-cyan-500 p-2 rounded-xl shadow-md shadow-fuchsia-500/20">
+          <i data-lucide="sparkles" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-lg tracking-tight bg-gradient-to-r from-white via-fuchsia-200 to-cyan-200 bg-clip-text text-transparent">
+            CHAOS SPEAK LAB
+          </h1>
+          <p class="text-xs text-slate-400 font-medium">A2–B1 Speaking Adventure • 120 Min</p>
+        </div>
+      </div>
+
+      <!-- 5 Lesson Stage Pills -->
+      <nav id="stage-nav" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 max-w-full"></nav>
+
+      <!-- Master 120-Min Timer & Vocab Toggle -->
+      <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 bg-slate-800 border border-slate-700 px-3 py-1.5 rounded-xl">
+          <i data-lucide="clock" class="w-4 h-4 text-cyan-400"></i>
+          <span id="lesson-timer-display" class="font-mono font-bold text-sm text-cyan-300">120:00</span>
+          <button
+            id="lesson-timer-toggle"
+            onclick="toggleLessonTimer()"
+            title="Start/Pause Lesson Timer"
+            class="p-1 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 transition cursor-pointer"
+          >
+            <i data-lucide="play" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <button
+          id="vocab-toggle-btn"
+          onclick="toggleVocabDrawer()"
+          class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-fuchsia-500/20 border-fuchsia-500/50 text-fuchsia-300"
+        >
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Vocab Bank</span>
+          <span id="vocab-count-badge" class="bg-fuchsia-500 text-white text-[10px] px-1.5 py-0.5 rounded-full">3</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================
+       MAIN WORKSPACE + FLOATING VOCAB DRAWER
+  ========================================== -->
+  <div class="flex-1 flex flex-col lg:flex-row max-w-7xl w-full mx-auto p-4 sm:p-6 gap-6">
+    <!-- Main Interactive Stage Area -->
+    <main id="stage-content" class="flex-1 flex flex-col"></main>
+
+    <!-- Floating / Side Teacher's Vocabulary Bank -->
+    <aside id="vocab-drawer" class="w-full lg:w-80 shrink-0 bg-slate-900/95 border border-slate-800 rounded-3xl p-5 flex flex-col max-h-[calc(100vh-110px)] lg:sticky lg:top-24 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <div class="flex items-center gap-2">
+          <i data-lucide="book-open" class="w-5 h-5 text-fuchsia-400"></i>
+          <h3 class="font-black text-base text-white">Teacher's Vocab Bank</h3>
+        </div>
+        <button
+          onclick="toggleVocabDrawer()"
+          class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 cursor-pointer"
+          title="Close Panel"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Add New Word Form -->
+      <form onsubmit="handleAddVocab(event)" class="space-y-2 mb-4">
+        <input
+          id="vocab-word-input"
+          type="text"
+          placeholder="New English word / phrase..."
+          class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-fuchsia-500"
+        />
+        <div class="flex gap-2">
+          <input
+            id="vocab-note-input"
+            type="text"
+            placeholder="Translation / note..."
+            class="flex-1 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-fuchsia-500"
+          />
+          <button
+            type="submit"
+            class="px-3.5 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold text-sm flex items-center justify-center transition cursor-pointer"
+            title="Add to Bank"
+          >
+            <i data-lucide="plus" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </form>
+
+      <!-- Saved Words List -->
+      <div id="vocab-list-container" class="flex-1 overflow-y-auto space-y-2 pr-1"></div>
+    </aside>
+  </div>
+
+  <!-- ==========================================
+       APPLICATION LOGIC & DATA
+  ========================================== -->
+  <script>
+    // ==========================================
+    // DATA & CONTENT (A2-B1 Level, Teen-friendly)
+    // ==========================================
+    const LESSON_STAGES = [
+      { id: 0, title: '1. Absurd Dilemmas', duration: '20 min', icon: 'flame', color: 'from-pink-500 to-rose-500' },
+      { id: 1, title: '2. Wheel of Chaos', duration: '25 min', icon: 'disc', color: 'from-purple-500 to-indigo-500' },
+      { id: 2, title: '3. Story Slot Machine', duration: '25 min', icon: 'dices', color: 'from-amber-400 to-orange-500' },
+      { id: 3, title: '4. Fake or Real News', duration: '25 min', icon: 'newspaper', color: 'from-cyan-400 to-blue-500' },
+      { id: 4, title: '5. Weird Apocalypse', duration: '25 min', icon: 'shield-alert', color: 'from-emerald-400 to-teal-500' },
+    ];
+
+    const DILEMMAS = [
+      {
+        id: 1,
+        optionA: "Make a loud microwave 'BEEP' sound every time you laugh",
+        optionB: "Have sneakers that scream 'OUCH!' every time you take a step",
+        followUp: "How would you survive a serious school assembly or a cinema trip?"
+      },
+      {
+        id: 2,
+        optionA: "Be able to teleport anywhere, but ONLY into the nearest Walmart / ATB supermarket",
+        optionB: "Be able to talk to pigeons, but they constantly gossip and judge your outfit",
+        followUp: "What would the pigeons near your house say about you right now?"
+      },
+      {
+        id: 3,
+        optionA: "Have spaghetti for hair that grows back every night (and smells like garlic)",
+        optionB: "Sweat maple syrup whenever you get nervous or run",
+        followUp: "What is the worst situation to be in with your choice?"
+      },
+      {
+        id: 4,
+        optionA: "Always have to sing everything you say like an opera singer",
+        optionB: "Have to end every single sentence with '...according to the prophecy'",
+        followUp: "Try ordering a burger or asking your teacher for homework using your choice!"
+      },
+      {
+        id: 5,
+        optionA: "Fight 100 duck-sized horses",
+        optionB: "Fight 1 horse-sized duck",
+        followUp: "What is your exact battle strategy and weapon of choice?"
+      },
+      {
+        id: 6,
+        optionA: "Have a personal theme song that plays out loud from the sky whenever you enter a room",
+        optionB: "Have a dramatic narrator voice comment on all your mistakes out loud",
+        followUp: "What song would play when you walk into math class?"
+      },
+      {
+        id: 7,
+        optionA: "Only be able to whisper for the rest of your life",
+        optionB: "Only be able to shout at maximum volume forever",
+        followUp: "How would you tell a secret to your best friend?"
+      },
+      {
+        id: 8,
+        optionA: "Have Wi-Fi everywhere you go, but your phone battery never goes above 3%",
+        optionB: "Have 100% battery forever, but internet speed is like the year 1999",
+        followUp: "Which apps would you delete first to survive?"
+      },
+      {
+        id: 9,
+        optionA: "Turn into a random houseplant for 1 hour every day at a random time",
+        optionB: "Switch bodies with your pet (or a neighborhood cat) every Sunday",
+        followUp: "What is the first thing you would do in a cat's body?"
+      },
+      {
+        id: 10,
+        optionA: "Eat pizza that tastes like toothpaste",
+        optionB: "Brush your teeth with toothpaste that tastes like garlic & onion pizza",
+        followUp: "How would your morning routine change?"
+      }
+    ];
+
+    const USEFUL_PHRASES = [
+      "No way! I'd definitely choose... because...",
+      "Honestly, both are terrible, but...",
+      "Imagine if you had to...",
+      "On the one hand..., on the other hand...",
+      "That would be a total nightmare because...",
+      "I could totally deal with that by..."
+    ];
+
+    const WHEEL_TOPICS = [
+      { label: "Pigeon Drones", prompt: "Prove to me that pigeons are actually government spy drones. Give 3 'scientific' facts!", color: "#ec4899" },
+      { label: "$1000 Umbrella", prompt: "You are a genius salesperson. Convince me to buy a broken, rusty umbrella for $1,000!", color: "#8b5cf6" },
+      { label: "Time Traveler 3026", prompt: "You are a time traveler from the year 3026. Describe modern human food (like burgers or sushi) as if it's alien.", color: "#3b82f6" },
+      { label: "Useless Superpower", prompt: "Invent a completely useless superpower and explain how you could still become a famous superhero with it.", color: "#10b981" },
+      { label: "Alien Tour Guide", prompt: "An alien just landed in your bedroom. Explain the rules of 'School' and 'Homework' so they understand.", color: "#f59e0b" },
+      { label: "Banana Defense", prompt: "You are in court. Defend your client—a giant banana—who is accused of robbing a jewelry store.", color: "#ef4444" },
+      { label: "Worst Restaurant", prompt: "Create an ad for the WORST restaurant in the world. Make people want to visit it anyway!", color: "#06b6d4" },
+      { label: "Cat President", prompt: "Give a 1-minute election speech explaining why your cat (or a stray cat) should be the next President.", color: "#d946ef" }
+    ];
+
+    const SLOT_DATA = {
+      who: [
+        "A grumpy hamster",
+        "An alien who is addicted to TikTok",
+        "Taylor Swift's bodyguard",
+        "A medieval knight in Crocs",
+        "A vampire who is afraid of the dark",
+        "My math teacher's evil twin",
+        "A billionaire raccoon",
+        "A confused time-traveler"
+      ],
+      action: [
+        "is aggressively eating",
+        "accidentally stole",
+        "has to marry",
+        "is secretly training",
+        "is terrified of",
+        "tried to sell on eBay",
+        "is dancing salsa with",
+        "just challenged to a duel"
+      ],
+      what: [
+        "a glowing radioactive cucumber",
+        "500 screaming rubber ducks",
+        "a flying toaster",
+        "the Mona Lisa painting",
+        "a suspiciously large potato",
+        "an invisible skateboard",
+        "a haunted PlayStation 5",
+        "a box of spicy noodles"
+      ],
+      whereWhy: [
+        "at 3:00 AM inside a McDonald's",
+        "because gravity suddenly stopped working",
+        "during a zombie apocalypse",
+        "on live television",
+        "to save the galaxy from boredom",
+        "while riding a unicycle on Mars",
+        "because a fortune cookie told them to",
+        "in the middle of a Beyoncé concert"
+      ]
+    };
+
+    const NEWS_ITEMS = [
+      {
+        id: 1,
+        headline: "Town Elects a Golden Retriever as Official Mayor for Third Time",
+        summary: "Residents of a small town in California voted overwhelmingly for a dog named Max. His official duties include greeting tourists and taking naps.",
+        isReal: true,
+        explanation: "REAL! Max II (and later Max III) served as the honorary mayor of Idyllwild, California! Since the town isn't incorporated, they don't have a human mayor.",
+        vocab: [
+          { word: "overwhelmingly", def: "by a very large majority" },
+          { word: "duties", def: "tasks or jobs you must do" }
+        ],
+        question: "If an animal were the mayor of your city, what new laws would it make?"
+      },
+      {
+        id: 2,
+        headline: "Scientists Teach Goldfish How to Drive a Robotic Fish Tank on Land",
+        summary: "Researchers built a fish tank on wheels controlled by a camera that tracks the fish's movements. The fish successfully drove across the room to get food.",
+        isReal: true,
+        explanation: "REAL! Researchers in Israel created a 'Fish Operated Vehicle' (FOV) in 2022, proving fish can navigate outside water!",
+        vocab: [
+          { word: "tracks", def: "follows the movement of something" },
+          { word: "navigate", def: "find the way from one place to another" }
+        ],
+        question: "Where do you think a goldfish would drive if you gave it a driver's license?"
+      },
+      {
+        id: 3,
+        headline: "Swedish Museum Opens Exhibition of 100% Invisible Art — Tickets Sell Out",
+        summary: "Visitors paid $25 to stare at empty white walls while audio guides described 'masterpieces' made of pure imagination.",
+        isReal: false,
+        explanation: "FAKE! While one Italian artist did sell an 'invisible sculpture' for $18,000 in 2021, this Swedish museum exhibition is totally made up!",
+        vocab: [
+          { word: "exhibition", def: "a public display of art in a museum" },
+          { word: "stare at", def: "look at something for a long time" }
+        ],
+        question: "Would you pay $25 to see invisible art as a joke? Why or why not?"
+      },
+      {
+        id: 4,
+        headline: "Man Calls Police Because His Parrot Wouldn't Stop Singing Beyonce Songs",
+        summary: "Neighbors reported loud screaming at 2 AM, only for officers to discover an African Grey parrot practicing high notes in the kitchen.",
+        isReal: true,
+        explanation: "REAL! Similar incidents have happened multiple times—parrots mimicking human singing or screaming have caused real 911/999 calls!",
+        vocab: [
+          { word: "mimicking", def: "copying the sound or behavior of someone" },
+          { word: "discover", def: "find out something unexpected" }
+        ],
+        question: "If you had a talking parrot, what annoying phrase would you teach it?"
+      },
+      {
+        id: 5,
+        headline: "Japan Introduces 'Anti-Smartphone' Shoes That Trip You If You Text While Walking",
+        summary: "A tech company designed sneakers with sensors that lock the soles together if you look down at a screen for more than 5 seconds.",
+        isReal: false,
+        explanation: "FAKE! Totally invented! Though honestly, some cities might actually want to invent this.",
+        vocab: [
+          { word: "trip", def: "catch your foot on something and fall" },
+          { word: "soles", def: "the bottom parts of shoes" }
+        ],
+        question: "How many times a day would these shoes trip you?"
+      },
+      {
+        id: 6,
+        headline: "Professional 'Netflix Watcher' Hired for $50,000 a Year to Tag Movie Genres",
+        summary: "The streaming giant actually paid employees to watch unreleased shows all day and label them with super specific tags like 'Quirky Teen Dramas'.",
+        isReal: true,
+        explanation: "REAL! Netflix has hired 'editorial analysts' (nicknamed taggers) to watch content and categorize every detail for their algorithm.",
+        vocab: [
+          { word: "unreleased", def: "not yet shown to the public" },
+          { word: "quirky", def: "unusual in an attractive or interesting way" }
+        ],
+        question: "What would be your dream weird job that doesn't feel like work?"
+      }
+    ];
+
+    const APOCALYPSE_SCENARIOS = [
+      {
+        title: "The Great IKEA Rebellion",
+        description: "Every piece of IKEA furniture on Earth has come alive! Angry bookshelves, rolling office chairs, and Swedish meatballs are hunting humans.",
+        threatLevel: "EXTREME FURNITURE CHAOS"
+      },
+      {
+        title: "Attack of the 10-Meter Mutant Geese",
+        description: "Radioactive bread turned ordinary park geese into giant, fearless dinosaurs. They hiss like jet engines and steal shiny objects.",
+        threatLevel: "HONK-POCALYPSE"
+      },
+      {
+        title: "The Disco Zombie Virus",
+        description: "A strange virus turns people into zombies, but they can ONLY move by doing 1980s disco dance moves. If you stop dancing, you get infected!",
+        threatLevel: "GROOVY DANGER"
+      }
+    ];
+
+    const SURVIVAL_ITEMS = [
+      { id: 'selfie', name: 'A Selfie Stick', emoji: '🤳', desc: 'Extendable metal stick' },
+      { id: 'pizza', name: 'A Frozen Pepperoni Pizza', emoji: '🍕', desc: 'Hard as a rock' },
+      { id: 'tape', name: 'Roll of Duct Tape', emoji: '🩹', desc: 'Fixes literally anything' },
+      { id: 'guitar', name: 'Guitar with 1 String', emoji: '🎸', desc: 'Slightly out of tune' },
+      { id: 'mirror', name: 'A Pocket Mirror', emoji: '🪞', desc: 'Shiny & reflective' },
+      { id: 'ketchup', name: '10 Liters of Ketchup', emoji: '🍅', desc: 'Very slippery & red' },
+      { id: 'chicken', name: 'Screaming Rubber Chicken', emoji: '🐔', desc: 'Maximum noise level' },
+      { id: 'bubblewrap', name: 'Giant Roll of Bubble Wrap', emoji: '🫧', desc: 'Stress relief & armor' },
+      { id: 'laser', name: 'Cat Laser Pointer', emoji: '🔦', desc: 'Tiny red dot of doom' },
+      { id: 'socks', name: '20 Pairs of Neon Socks', emoji: '🧦', desc: 'Warm & bright' },
+      { id: 'blender', name: 'Cordless Portable Blender', emoji: '🥤', desc: 'Loud spinning blades' },
+      { id: 'plunger', name: 'Brand New Toilet Plunger', emoji: '🪠', desc: 'Strong suction power' }
+    ];
+
+    // ==========================================
+    // APPLICATION STATE
+    // ==========================================
+    const state = {
+      activeTab: 0,
+      lessonSeconds: 120 * 60,
+      lessonTimerRunning: false,
+      vocabOpen: true,
+      vocabList: [
+        { id: 1, word: "to be terrified of", note: "дуже боятися чогось" },
+        { id: 2, word: "honestly / literally", note: "чесно кажучи / буквально" },
+        { id: 3, word: "a total nightmare", note: "повний жах" }
+      ],
+      // Block 1
+      dilemmaIdx: 0,
+      selectedChoice: null,
+      showPhrases: true,
+      // Block 2
+      wheelRotation: 0,
+      isSpinning: false,
+      selectedTopic: null,
+      speakTimer: 120,
+      speakTimerDuration: 120,
+      speakTimerActive: false,
+      // Block 3
+      slots: { who: 0, action: 0, what: 0, whereWhy: 0 },
+      locks: { who: false, action: false, what: false, whereWhy: false },
+      isRolling: false,
+      // Block 4
+      newsIdx: 0,
+      newsGuesses: {},
+      // Block 5
+      scenarioIdx: 0,
+      backpack: []
+    };
+
+    // ==========================================
+    // TIMERS & HELPERS
+    // ==========================================
+    function formatTime(secs) {
+      const mins = Math.floor(secs / 60);
+      const remSecs = secs % 60;
+      return `${String(mins).padStart(2, '0')}:${String(remSecs).padStart(2, '0')}`;
+    }
+
+    // Master Lesson Countdown Interval
+    setInterval(() => {
+      if (state.lessonTimerRunning && state.lessonSeconds > 0) {
+        state.lessonSeconds--;
+        const el = document.getElementById('lesson-timer-display');
+        if (el) el.textContent = formatTime(state.lessonSeconds);
+      }
+    }, 1000);
+
+    // Block 2 Speaking Timer Interval
+    setInterval(() => {
+      if (state.speakTimerActive && state.speakTimer > 0) {
+        state.speakTimer--;
+        if (state.speakTimer === 0) {
+          state.speakTimerActive = false;
+          if (state.activeTab === 1) renderStage();
+          return;
+        }
+        const el = document.getElementById('speak-timer-display');
+        if (el) {
+          el.textContent = formatTime(state.speakTimer);
+          if (state.speakTimer <= 10) {
+            el.className = 'text-4xl sm:text-5xl font-black font-mono text-rose-500 animate-pulse';
+          }
+        }
+      }
+    }, 1000);
+
+    function toggleLessonTimer() {
+      state.lessonTimerRunning = !state.lessonTimerRunning;
+      const btn = document.getElementById('lesson-timer-toggle');
+      btn.innerHTML = `<i data-lucide="${state.lessonTimerRunning ? 'pause' : 'play'}" class="w-3.5 h-3.5"></i>`;
+      lucide.createIcons();
+    }
+
+    // ==========================================
+    // VOCABULARY BANK HANDLERS
+    // ==========================================
+    function toggleVocabDrawer() {
+      state.vocabOpen = !state.vocabOpen;
+      const drawer = document.getElementById('vocab-drawer');
+      const btn = document.getElementById('vocab-toggle-btn');
+      if (state.vocabOpen) {
+        drawer.classList.remove('hidden');
+        btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-fuchsia-500/20 border-fuchsia-500/50 text-fuchsia-300';
+      } else {
+        drawer.classList.add('hidden');
+        btn.className = 'flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold border transition cursor-pointer bg-slate-800 border-slate-700 text-slate-300 hover:bg-slate-700';
+      }
+    }
+
+    function handleAddVocab(e) {
+      e.preventDefault();
+      const wordInput = document.getElementById('vocab-word-input');
+      const noteInput = document.getElementById('vocab-note-input');
+      const word = wordInput.value.trim();
+      const note = noteInput.value.trim();
+      if (!word) return;
+
+      state.vocabList.unshift({ id: Date.now(), word, note });
+      wordInput.value = '';
+      noteInput.value = '';
+      renderVocabList();
+    }
+
+    function quickSaveVocab(word, def) {
+      if (state.vocabList.some(item => item.word.toLowerCase() === word.toLowerCase())) return;
+      state.vocabList.unshift({ id: Date.now(), word, note: def });
+      if (!state.vocabOpen) toggleVocabDrawer();
+      renderVocabList();
+    }
+
+    function deleteVocab(id) {
+      state.vocabList = state.vocabList.filter(item => item.id !== id);
+      renderVocabList();
+    }
+
+    function renderVocabList() {
+      const container = document.getElementById('vocab-list-container');
+      const badge = document.getElementById('vocab-count-badge');
+      badge.textContent = state.vocabList.length;
+
+      if (state.vocabList.length === 0) {
+        container.innerHTML = `
+          <p class="text-xs text-slate-500 text-center py-8">
+            Type new words or cool slang that come up during your conversation!
+          </p>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.vocabList.map(item => `
+        <div class="group bg-slate-950/90 border border-slate-800 hover:border-fuchsia-500/40 rounded-2xl p-3 flex items-start justify-between gap-2 transition">
+          <div>
+            <p class="font-bold text-sm text-fuchsia-300">${escapeHtml(item.word)}</p>
+            ${item.note ? `<p class="text-xs text-slate-400 mt-0.5">${escapeHtml(item.note)}</p>` : ''}
+          </div>
+          <button
+            onclick="deleteVocab(${item.id})"
+            class="opacity-60 group-hover:opacity-100 p-1 text-slate-500 hover:text-rose-400 transition cursor-pointer"
+            title="Remove"
+          >
+            <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement('div');
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    // ==========================================
+    // NAVIGATION RENDERING
+    // ==========================================
+    function setTab(tabId) {
+      state.activeTab = tabId;
+      renderNav();
+      renderStage();
+    }
+
+    function renderNav() {
+      const nav = document.getElementById('stage-nav');
+      nav.innerHTML = LESSON_STAGES.map(stage => {
+        const isActive = state.activeTab === stage.id;
+        return `
+          <button
+            onclick="setTab(${stage.id})"
+            class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all whitespace-nowrap cursor-pointer ${
+              isActive
+                ? `bg-gradient-to-r ${stage.color} text-white shadow-lg scale-105`
+                : 'bg-slate-800/80 text-slate-300 hover:bg-slate-800 hover:text-white'
+            }"
+          >
+            <i data-lucide="${stage.icon}" class="w-4 h-4 shrink-0"></i>
+            <span>${stage.title}</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded-md ${isActive ? 'bg-black/25' : 'bg-slate-700 text-slate-400'}">
+              ${stage.duration}
+            </span>
+          </button>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // ==========================================
+    // BLOCK 1 ACTIONS: ABSURD DILEMMAS
+    // ==========================================
+    function selectDilemmaChoice(choice) {
+      state.selectedChoice = choice;
+      renderStage();
+    }
+
+    function changeDilemma(delta) {
+      state.selectedChoice = null;
+      state.dilemmaIdx = (state.dilemmaIdx + delta + DILEMMAS.length) % DILEMMAS.length;
+      renderStage();
+    }
+
+    function togglePhrases() {
+      state.showPhrases = !state.showPhrases;
+      renderStage();
+    }
+
+    // ==========================================
+    // BLOCK 2 ACTIONS: WHEEL OF CHAOS
+    // ==========================================
+    function spinWheel() {
+      if (state.isSpinning) return;
+      state.isSpinning = true;
+      state.selectedTopic = null;
+      state.speakTimerActive = false;
+      state.speakTimer = state.speakTimerDuration;
+
+      const extraSpins = 5 + Math.floor(Math.random() * 5);
+      const randomDegree = Math.floor(Math.random() * 360);
+      state.wheelRotation = state.wheelRotation + extraSpins * 360 + randomDegree;
+      renderStage();
+
+      setTimeout(() => {
+        state.isSpinning = false;
+        const normalized = (360 - (state.wheelRotation % 360)) % 360;
+        const sliceAngle = 360 / WHEEL_TOPICS.length;
+        const winningIndex = Math.floor(normalized / sliceAngle);
+        state.selectedTopic = WHEEL_TOPICS[winningIndex];
+        renderStage();
+      }, 3500);
+    }
+
+    function setSpeakDuration(sec) {
+      state.speakTimerActive = false;
+      state.speakTimerDuration = sec;
+      state.speakTimer = sec;
+      renderStage();
+    }
+
+    function toggleSpeakTimer() {
+      state.speakTimerActive = !state.speakTimerActive;
+      renderStage();
+    }
+
+    function resetSpeakTimer() {
+      state.speakTimerActive = false;
+      state.speakTimer = state.speakTimerDuration;
+      renderStage();
+    }
+
+    // ==========================================
+    // BLOCK 3 ACTIONS: FRANKENSTEIN SLOTS
+    // ==========================================
+    function toggleSlotLock(key) {
+      state.locks[key] = !state.locks[key];
+      renderStage();
+    }
+
+    function randomizeSlots() {
+      if (state.isRolling) return;
+      state.isRolling = true;
+      renderStage();
+
+      let ticks = 0;
+      const interval = setInterval(() => {
+        state.slots = {
+          who: state.locks.who ? state.slots.who : Math.floor(Math.random() * SLOT_DATA.who.length),
+          action: state.locks.action ? state.slots.action : Math.floor(Math.random() * SLOT_DATA.action.length),
+          what: state.locks.what ? state.slots.what : Math.floor(Math.random() * SLOT_DATA.what.length),
+          whereWhy: state.locks.whereWhy ? state.slots.whereWhy : Math.floor(Math.random() * SLOT_DATA.whereWhy.length),
+        };
+        ticks++;
+        if (ticks >= 10) {
+          clearInterval(interval);
+          state.isRolling = false;
+        }
+        renderStage();
+      }, 60);
+    }
+
+    // ==========================================
+    // BLOCK 4 ACTIONS: WEIRD NEWS
+    // ==========================================
+    function guessNews(newsId, guess) {
+      state.newsGuesses[newsId] = guess;
+      renderStage();
+    }
+
+    function changeNews(delta) {
+      state.newsIdx = (state.newsIdx + delta + NEWS_ITEMS.length) % NEWS_ITEMS.length;
+      renderStage();
+    }
+
+    // ==========================================
+    // BLOCK 5 ACTIONS: APOCALYPSE SURVIVAL
+    // ==========================================
+    function nextApocalypseScenario() {
+      state.scenarioIdx = (state.scenarioIdx + 1) % APOCALYPSE_SCENARIOS.length;
+      state.backpack = [];
+      renderStage();
+    }
+
+    function toggleBackpackItem(itemId) {
+      const existing = state.backpack.find(i => i.id === itemId);
+      if (existing) {
+        state.backpack = state.backpack.filter(i => i.id !== itemId);
+      } else if (state.backpack.length < 3) {
+        const item = SURVIVAL_ITEMS.find(i => i.id === itemId);
+        if (item) state.backpack.push(item);
+      }
+      renderStage();
+    }
+
+    function emptyBackpack() {
+      state.backpack = [];
+      renderStage();
+    }
+
+    // ==========================================
+    // MAIN STAGE RENDERER
+    // ==========================================
+    function renderStage() {
+      const container = document.getElementById('stage-content');
+
+      // ------------------------------------------
+      // STAGE 0: ABSURD WOULD YOU RATHER
+      // ------------------------------------------
+      if (state.activeTab === 0) {
+        const currentDilemma = DILEMMAS[state.dilemmaIdx];
+        container.innerHTML = `
+          <div class="space-y-6 animate-fadeIn">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-pink-400 bg-pink-500/10 border border-pink-500/20 px-3 py-1 rounded-full mb-2">
+                  <i data-lucide="flame" class="w-3.5 h-3.5"></i> Stage 1 • Warm-Up (20 min)
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white">Absurd "Would You Rather"</h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-1">
+                  Pick one option and defend your choice! No boring answers allowed.
+                </p>
+              </div>
+
+              <div class="flex items-center gap-2 bg-slate-900 px-4 py-2 rounded-2xl border border-slate-800">
+                <span class="text-xs text-slate-400 font-semibold">Dilemma</span>
+                <span class="text-lg font-black text-pink-400">
+                  ${state.dilemmaIdx + 1} <span class="text-slate-600">/ ${DILEMMAS.length}</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Choice Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 relative">
+              <!-- Option A -->
+              <button
+                onclick="selectDilemmaChoice('A')"
+                class="group text-left p-6 sm:p-8 rounded-3xl border-2 transition-all duration-300 flex flex-col justify-between min-h-[220px] cursor-pointer ${
+                  state.selectedChoice === 'A'
+                    ? 'bg-gradient-to-br from-pink-600/30 to-rose-900/40 border-pink-400 shadow-xl shadow-pink-500/20 scale-[1.02]'
+                    : 'bg-slate-900/90 border-slate-800 hover:border-pink-500/50 hover:bg-slate-900'
+                }"
+              >
+                <div class="flex items-center justify-between w-full mb-4">
+                  <span class="px-3 py-1 rounded-xl bg-pink-500/20 text-pink-300 font-black text-sm">OPTION A</span>
+                  ${state.selectedChoice === 'A' ? `
+                    <span class="flex items-center gap-1 text-xs font-bold bg-pink-500 text-white px-3 py-1 rounded-full">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> CHOSEN!
+                    </span>` : ''}
+                </div>
+                <p class="text-xl sm:text-2xl font-bold text-white leading-snug">${currentDilemma.optionA}</p>
+              </button>
+
+              <!-- VS Badge -->
+              <div class="hidden md:flex absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-12 h-12 rounded-full bg-slate-950 border-2 border-slate-700 items-center justify-center font-black text-sm text-amber-400 shadow-lg z-10">
+                OR
+              </div>
+
+              <!-- Option B -->
+              <button
+                onclick="selectDilemmaChoice('B')"
+                class="group text-left p-6 sm:p-8 rounded-3xl border-2 transition-all duration-300 flex flex-col justify-between min-h-[220px] cursor-pointer ${
+                  state.selectedChoice === 'B'
+                    ? 'bg-gradient-to-br from-indigo-600/30 to-purple-900/40 border-indigo-400 shadow-xl shadow-indigo-500/20 scale-[1.02]'
+                    : 'bg-slate-900/90 border-slate-800 hover:border-indigo-500/50 hover:bg-slate-900'
+                }"
+              >
+                <div class="flex items-center justify-between w-full mb-4">
+                  <span class="px-3 py-1 rounded-xl bg-indigo-500/20 text-indigo-300 font-black text-sm">OPTION B</span>
+                  ${state.selectedChoice === 'B' ? `
+                    <span class="flex items-center gap-1 text-xs font-bold bg-indigo-500 text-white px-3 py-1 rounded-full">
+                      <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i> CHOSEN!
+                    </span>` : ''}
+                </div>
+                <p class="text-xl sm:text-2xl font-bold text-white leading-snug">${currentDilemma.optionB}</p>
+              </button>
+            </div>
+
+            <!-- Bonus Follow-up Question -->
+            <div class="bg-gradient-to-r from-amber-500/10 via-orange-500/10 to-pink-500/10 border border-amber-500/30 rounded-2xl p-4 sm:p-5 flex items-start gap-3">
+              <i data-lucide="message-circle" class="w-6 h-6 text-amber-400 shrink-0 mt-0.5"></i>
+              <div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-400">Teacher's Bonus Challenge:</span>
+                <p class="text-base sm:text-lg font-semibold text-amber-100 mt-0.5">${currentDilemma.followUp}</p>
+              </div>
+            </div>
+
+            <!-- Navigation Controls -->
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <button
+                onclick="changeDilemma(-1)"
+                class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition cursor-pointer"
+              >
+                <i data-lucide="chevron-left" class="w-5 h-5"></i> Previous
+              </button>
+
+              <button
+                onclick="changeDilemma(1)"
+                class="flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white font-black text-base shadow-lg shadow-pink-500/25 transition transform active:scale-95 cursor-pointer"
+              >
+                Next Dilemma <i data-lucide="chevron-right" class="w-5 h-5"></i>
+              </button>
+            </div>
+
+            <!-- Useful Phrases Helper -->
+            <div class="bg-slate-900/90 border border-slate-800 rounded-3xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-sm font-extrabold text-cyan-400 flex items-center gap-2">
+                  <i data-lucide="sparkles" class="w-4 h-4"></i> Useful Phrases to Argue Your Point
+                </span>
+                <button
+                  onclick="togglePhrases()"
+                  class="text-xs text-slate-400 hover:text-white underline cursor-pointer"
+                >
+                  ${state.showPhrases ? 'Hide' : 'Show'}
+                </button>
+              </div>
+              ${state.showPhrases ? `
+                <div class="flex flex-wrap gap-2">
+                  ${USEFUL_PHRASES.map(phrase => `
+                    <span class="px-3.5 py-2 rounded-xl bg-slate-800/90 border border-slate-700 text-sm font-medium text-cyan-100">
+                      "${phrase}"
+                    </span>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }
+
+      // ------------------------------------------
+      // STAGE 1: WHEEL OF CHAOS
+      // ------------------------------------------
+      else if (state.activeTab === 1) {
+        const wheelSlicesSvg = WHEEL_TOPICS.map((slice, index) => {
+          const total = WHEEL_TOPICS.length;
+          const angle = 360 / total;
+          const startAngle = index * angle - 90;
+          const endAngle = startAngle + angle;
+
+          const x1 = 100 + 96 * Math.cos((Math.PI * startAngle) / 180);
+          const y1 = 100 + 96 * Math.sin((Math.PI * startAngle) / 180);
+          const x2 = 100 + 96 * Math.cos((Math.PI * endAngle) / 180);
+          const y2 = 100 + 96 * Math.sin((Math.PI * endAngle) / 180);
+          const textAngle = startAngle + angle / 2;
+
+          return `
+            <g>
+              <path d="M100,100 L${x1},${y1} A96,96 0 0,1 ${x2},${y2} Z" fill="${slice.color}" stroke="#0f172a" stroke-width="2" />
+              <text
+                x="100" y="100" fill="#ffffff" font-size="7.2" font-weight="800"
+                text-anchor="end" dominant-baseline="middle"
+                transform="rotate(${textAngle}, 100, 100) translate(86, 0)"
+              >
+                ${slice.label}
+              </text>
+            </g>
+          `;
+        }).join('');
+
+        container.innerHTML = `
+          <div class="space-y-6 animate-fadeIn">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-purple-400 bg-purple-500/10 border border-purple-500/20 px-3 py-1 rounded-full mb-2">
+                <i data-lucide="disc" class="w-3.5 h-3.5"></i> Stage 2 • Non-Stop Speaking (25 min)
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-black text-white">Wheel of Chaos</h2>
+              <p class="text-slate-400 text-sm sm:text-base mt-1">
+                Spin the wheel, start the timer, and speak without stopping until time runs out!
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-slate-900/70 border border-slate-800 rounded-3xl p-6 sm:p-8">
+              <!-- Left: Interactive SVG Wheel -->
+              <div class="lg:col-span-6 flex flex-col items-center justify-center relative">
+                <div class="w-0 h-0 border-l-[16px] border-l-transparent border-r-[16px] border-r-transparent border-t-[28px] border-t-amber-400 drop-shadow-[0_4px_10px_rgba(251,191,36,0.6)] z-20 -mb-3"></div>
+
+                <div class="relative w-72 h-72 sm:w-80 sm:h-80">
+                  <svg
+                    viewBox="0 0 200 200"
+                    class="w-full h-full drop-shadow-2xl"
+                    style="transform: rotate(${state.wheelRotation}deg); transition: ${state.isSpinning ? 'transform 3.5s cubic-bezier(0.15, 0.85, 0.25, 1)' : 'none'};"
+                  >
+                    ${wheelSlicesSvg}
+                    <circle cx="100" cy="100" r="18" fill="#0f172a" stroke="#ffffff" stroke-width="3" />
+                    <circle cx="100" cy="100" r="6" fill="#fbbf24" />
+                  </svg>
+                </div>
+
+                <button
+                  onclick="spinWheel()"
+                  ${state.isSpinning ? 'disabled' : ''}
+                  class="mt-6 px-10 py-4 rounded-2xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 disabled:opacity-50 text-white font-black text-xl tracking-wide shadow-xl shadow-fuchsia-500/30 transform active:scale-95 transition cursor-pointer"
+                >
+                  ${state.isSpinning ? 'SPINNING...' : 'SPIN THE WHEEL!'}
+                </button>
+              </div>
+
+              <!-- Right: Topic Card + Speaking Timer -->
+              <div class="lg:col-span-6 space-y-5">
+                <div class="bg-slate-950 border-2 border-purple-500/40 rounded-3xl p-6 min-h-[190px] flex flex-col justify-center">
+                  ${state.selectedTopic ? `
+                    <div class="space-y-3 animate-fadeIn">
+                      <span class="inline-block px-3 py-1 rounded-full text-xs font-black uppercase text-white" style="background-color: ${state.selectedTopic.color}">
+                        ${state.selectedTopic.label}
+                      </span>
+                      <p class="text-xl sm:text-2xl font-bold text-white leading-snug">
+                        "${state.selectedTopic.prompt}"
+                      </p>
+                    </div>
+                  ` : `
+                    <div class="text-center text-slate-500 py-6">
+                      <i data-lucide="zap" class="w-10 h-10 mx-auto mb-2 text-purple-400/50"></i>
+                      <p class="font-bold text-lg text-slate-400">
+                        ${state.isSpinning ? 'Choosing your destiny...' : 'Click SPIN to get a crazy topic!'}
+                      </p>
+                    </div>
+                  `}
+                </div>
+
+                <!-- 1-Min / 2-Min Speaking Stopwatch -->
+                <div class="bg-slate-950 border border-slate-800 rounded-3xl p-5">
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Non-Stop Speaking Timer</span>
+                    <div class="flex gap-1.5">
+                      ${[60, 120].map(sec => `
+                        <button
+                          onclick="setSpeakDuration(${sec})"
+                          class="px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer ${
+                            state.speakTimerDuration === sec
+                              ? 'bg-purple-600 text-white'
+                              : 'bg-slate-800 text-slate-400 hover:text-white'
+                          }"
+                        >
+                          ${sec / 60} Min
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between gap-4">
+                    <div
+                      id="speak-timer-display"
+                      class="text-4xl sm:text-5xl font-black font-mono ${
+                        state.speakTimer <= 10 && state.speakTimer > 0
+                          ? 'text-rose-500 animate-pulse'
+                          : state.speakTimer === 0
+                          ? 'text-emerald-400'
+                          : 'text-white'
+                      }"
+                    >
+                      ${formatTime(state.speakTimer)}
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                      <button
+                        onclick="toggleSpeakTimer()"
+                        class="flex items-center gap-1.5 px-5 py-3 rounded-xl font-bold text-sm transition cursor-pointer ${
+                          state.speakTimerActive
+                            ? 'bg-amber-500 text-slate-950'
+                            : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950'
+                        }"
+                      >
+                        <i data-lucide="${state.speakTimerActive ? 'pause' : 'play'}" class="w-4 h-4"></i>
+                        ${state.speakTimerActive ? 'Pause' : 'Start'}
+                      </button>
+                      <button
+                        onclick="resetSpeakTimer()"
+                        class="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 transition cursor-pointer"
+                        title="Reset Timer"
+                      >
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // ------------------------------------------
+      // STAGE 2: FRANKENSTEIN SENTENCE BUILDER
+      // ------------------------------------------
+      else if (state.activeTab === 2) {
+        const slotColumns = [
+          { key: 'who', label: '1. WHO?', color: 'border-pink-500/50 bg-pink-500/5', badge: 'bg-pink-500' },
+          { key: 'action', label: '2. ACTION / TENSE', color: 'border-amber-500/50 bg-amber-500/5', badge: 'bg-amber-500 text-slate-950' },
+          { key: 'what', label: '3. WHAT / WHOM?', color: 'border-cyan-500/50 bg-cyan-500/5', badge: 'bg-cyan-500 text-slate-950' },
+          { key: 'whereWhy', label: '4. WHERE / WHY?', color: 'border-emerald-500/50 bg-emerald-500/5', badge: 'bg-emerald-500 text-slate-950' }
+        ];
+
+        container.innerHTML = `
+          <div class="space-y-6 animate-fadeIn">
+            <div>
+              <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-amber-400 bg-amber-500/10 border border-amber-500/20 px-3 py-1 rounded-full mb-2">
+                <i data-lucide="dices" class="w-3.5 h-3.5"></i> Stage 3 • Creative Storytelling (25 min)
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-black text-white">Frankenstein Sentence Builder</h2>
+              <p class="text-slate-400 text-sm sm:text-base mt-1">
+                Spin the slots! Lock your favorite parts and invent a 3–4 sentence backstory explaining HOW this happened.
+              </p>
+            </div>
+
+            <!-- 4 Slot Machine Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              ${slotColumns.map(col => {
+                const isLocked = state.locks[col.key];
+                const text = SLOT_DATA[col.key][state.slots[col.key]];
+                return `
+                  <div class="rounded-3xl border-2 p-5 flex flex-col justify-between min-h-[210px] transition-all ${
+                    isLocked ? 'border-amber-400 bg-slate-900 shadow-lg shadow-amber-500/10' : `${col.color} bg-slate-900/90`
+                  }">
+                    <div class="flex items-center justify-between">
+                      <span class="text-[11px] font-black px-2.5 py-1 rounded-lg ${col.badge}">${col.label}</span>
+                      <button
+                        onclick="toggleSlotLock('${col.key}')"
+                        class="p-2 rounded-xl transition cursor-pointer ${
+                          isLocked
+                            ? 'bg-amber-400 text-slate-950 font-bold'
+                            : 'bg-slate-800 text-slate-400 hover:text-white'
+                        }"
+                        title="${isLocked ? 'Unlock Slot' : 'Lock Slot'}"
+                      >
+                        <i data-lucide="${isLocked ? 'lock' : 'unlock'}" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+
+                    <p class="text-lg sm:text-xl font-extrabold text-white my-4 leading-snug">${text}</p>
+
+                    <div class="text-xs text-slate-500 font-semibold">
+                      ${isLocked ? 'Locked in place' : 'Ready to roll'}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <!-- Combined Sentence Preview -->
+            <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 text-center space-y-4">
+              <span class="text-xs font-extrabold uppercase tracking-widest text-slate-400">Your Combined Story Prompt:</span>
+              <p class="text-xl sm:text-2xl font-black text-transparent bg-gradient-to-r from-amber-200 via-white to-cyan-200 bg-clip-text">
+                "${SLOT_DATA.who[state.slots.who]} ${SLOT_DATA.action[state.slots.action]} ${SLOT_DATA.what[state.slots.what]} ${SLOT_DATA.whereWhy[state.slots.whereWhy]}."
+              </p>
+
+              <div class="pt-2">
+                <button
+                  onclick="randomizeSlots()"
+                  ${state.isRolling ? 'disabled' : ''}
+                  class="inline-flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-lg shadow-xl shadow-orange-500/20 transform active:scale-95 transition cursor-pointer"
+                >
+                  <i data-lucide="dices" class="w-6 h-6 ${state.isRolling ? 'animate-spin' : ''}"></i>
+                  ${state.isRolling ? 'ROLLING...' : 'RANDOMIZE UNLOCKED SLOTS'}
+                </button>
+              </div>
+            </div>
+
+            <!-- Storytelling Prompts -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div class="bg-slate-900/70 border border-slate-800 p-4 rounded-2xl">
+                <span class="text-amber-400 font-black text-sm">Step 1:</span>
+                <p class="text-sm text-slate-300 mt-1">Read the sentence dramatically like a movie trailer!</p>
+              </div>
+              <div class="bg-slate-900/70 border border-slate-800 p-4 rounded-2xl">
+                <span class="text-cyan-400 font-black text-sm">Step 2:</span>
+                <p class="text-sm text-slate-300 mt-1">Explain what happened 5 minutes BEFORE this moment.</p>
+              </div>
+              <div class="bg-slate-900/70 border border-slate-800 p-4 rounded-2xl">
+                <span class="text-pink-400 font-black text-sm">Step 3:</span>
+                <p class="text-sm text-slate-300 mt-1">How does this crazy situation end?</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // ------------------------------------------
+      // STAGE 3: WEIRD NEWS: FAKE OR REAL?
+      // ------------------------------------------
+      else if (state.activeTab === 3) {
+        const currentNews = NEWS_ITEMS[state.newsIdx];
+        const userGuess = state.newsGuesses[currentNews.id];
+        const guessedRight = (userGuess === 'REAL') === currentNews.isReal;
+
+        container.innerHTML = `
+          <div class="space-y-6 animate-fadeIn">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-cyan-400 bg-cyan-500/10 border border-cyan-500/20 px-3 py-1 rounded-full mb-2">
+                  <i data-lucide="newspaper" class="w-3.5 h-3.5"></i> Stage 4 • Fact or Fiction (25 min)
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white">Weird News: Fake or Real?</h2>
+                <p class="text-slate-400 text-sm sm:text-base mt-1">
+                  Read the breaking news story and guess if it actually happened in the real world!
+                </p>
+              </div>
+
+              <div class="flex items-center gap-2 bg-slate-900 px-4 py-2 rounded-2xl border border-slate-800">
+                <span class="text-xs text-slate-400 font-semibold">Story</span>
+                <span class="text-lg font-black text-cyan-400">
+                  ${state.newsIdx + 1} <span class="text-slate-600">/ ${NEWS_ITEMS.length}</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Newspaper Card -->
+            <div class="bg-slate-900 border-2 border-slate-800 rounded-3xl p-6 sm:p-8 shadow-xl space-y-6">
+              <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                <span class="px-3 py-1 rounded-lg bg-rose-600 text-white font-black text-xs tracking-widest uppercase">BREAKING NEWS</span>
+                <span class="text-xs font-mono text-slate-400">WORLD CHRONICLE • A2/B1 EDITION</span>
+              </div>
+
+              <div class="space-y-3">
+                <h3 class="text-2xl sm:text-3xl font-black text-white leading-tight">${currentNews.headline}</h3>
+                <p class="text-base sm:text-lg text-slate-300 leading-relaxed">${currentNews.summary}</p>
+              </div>
+
+              ${!userGuess ? `
+                <div class="grid grid-cols-2 gap-4 pt-2">
+                  <button
+                    onclick="guessNews(${currentNews.id}, 'REAL')"
+                    class="py-4 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-lg sm:text-xl flex items-center justify-center gap-2 shadow-lg shadow-emerald-600/20 transition transform active:scale-95 cursor-pointer"
+                  >
+                    <i data-lucide="check-circle-2" class="w-6 h-6"></i> IT'S REAL!
+                  </button>
+                  <button
+                    onclick="guessNews(${currentNews.id}, 'FAKE')"
+                    class="py-4 px-6 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-black text-lg sm:text-xl flex items-center justify-center gap-2 shadow-lg shadow-rose-600/20 transition transform active:scale-95 cursor-pointer"
+                  >
+                    <i data-lucide="x-circle" class="w-6 h-6"></i> TOTAL FAKE!
+                  </button>
+                </div>
+              ` : `
+                <div class="space-y-5 pt-2 animate-fadeIn">
+                  <div class="p-5 rounded-2xl border-2 ${
+                    guessedRight
+                      ? 'bg-emerald-500/15 border-emerald-500 text-emerald-200'
+                      : 'bg-rose-500/15 border-rose-500 text-rose-200'
+                  }">
+                    <div class="flex items-center gap-2 font-black text-lg mb-1">
+                      ${guessedRight
+                        ? `<i data-lucide="award" class="w-6 h-6 text-emerald-400"></i><span>You guessed right!</span>`
+                        : `<i data-lucide="x-circle" class="w-6 h-6 text-rose-400"></i><span>Plot twist! You got tricked!</span>`
+                      }
+                    </div>
+                    <p class="text-white font-medium text-base">${currentNews.explanation}</p>
+                  </div>
+
+                  <!-- New Vocabulary Chips -->
+                  <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4">
+                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-400 block mb-2">
+                      New Vocabulary (Click + to save to Teacher's Bank):
+                    </span>
+                    <div class="flex flex-wrap gap-2">
+                      ${currentNews.vocab.map(v => `
+                        <button
+                          onclick="quickSaveVocab('${v.word.replace(/'/g, "\\'")}', '${v.def.replace(/'/g, "\\'")}')"
+                          class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm transition cursor-pointer"
+                        >
+                          <span class="font-bold text-cyan-300">${v.word}</span>
+                          <span class="text-slate-400">— ${v.def}</span>
+                          <i data-lucide="plus" class="w-3.5 h-3.5 text-fuchsia-400"></i>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+
+                  <!-- Speaking Prompt -->
+                  <div class="bg-cyan-500/10 border border-cyan-500/30 rounded-2xl p-4 flex items-start gap-3">
+                    <i data-lucide="message-circle" class="w-6 h-6 text-cyan-400 shrink-0 mt-0.5"></i>
+                    <div>
+                      <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-400">Discussion Question:</span>
+                      <p class="text-base sm:text-lg font-bold text-white mt-0.5">${currentNews.question}</p>
+                    </div>
+                  </div>
+                </div>
+              `}
+            </div>
+
+            <!-- Navigation -->
+            <div class="flex items-center justify-between">
+              <button
+                onclick="changeNews(-1)"
+                class="flex items-center gap-2 px-5 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold transition cursor-pointer"
+              >
+                <i data-lucide="chevron-left" class="w-5 h-5"></i> Previous Story
+              </button>
+              <button
+                onclick="changeNews(1)"
+                class="flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-black shadow-lg shadow-cyan-500/20 transition cursor-pointer"
+              >
+                Next News <i data-lucide="chevron-right" class="w-5 h-5"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // ------------------------------------------
+      // STAGE 4: SURVIVAL IN A RIDICULOUS APOCALYPSE
+      // ------------------------------------------
+      else if (state.activeTab === 4) {
+        const currentScenario = APOCALYPSE_SCENARIOS[state.scenarioIdx];
+
+        container.innerHTML = `
+          <div class="space-y-6 animate-fadeIn">
+            <div class="flex flex-wrap items-center justify-between gap-4">
+              <div>
+                <span class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-3 py-1 rounded-full mb-2">
+                  <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> Stage 5 • Final Boss Challenge (25 min)
+                </span>
+                <h2 class="text-2xl sm:text-3xl font-black text-white">Survival in a Ridiculous Apocalypse</h2>
+              </div>
+
+              <button
+                onclick="nextApocalypseScenario()"
+                class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-emerald-300 flex items-center gap-2 transition cursor-pointer"
+              >
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Change Apocalypse Scenario
+              </button>
+            </div>
+
+            <!-- Scenario Alert Banner -->
+            <div class="bg-gradient-to-r from-rose-950/90 via-slate-900 to-emerald-950/60 border-2 border-rose-500/40 rounded-3xl p-6">
+              <div class="flex items-center gap-2 text-rose-400 font-black text-xs tracking-widest uppercase mb-1">
+                <i data-lucide="volume-2" class="w-4 h-4 animate-bounce"></i> EMERGENCY ALERT: ${currentScenario.threatLevel}
+              </div>
+              <h3 class="text-xl sm:text-2xl font-black text-white">${currentScenario.title}</h3>
+              <p class="text-slate-300 text-sm sm:text-base mt-1">${currentScenario.description}</p>
+            </div>
+
+            <!-- Survival Backpack (Max 3 Slots) -->
+            <div class="bg-slate-900 border-2 border-emerald-500/40 rounded-3xl p-5">
+              <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2">
+                  <i data-lucide="backpack" class="w-6 h-6 text-emerald-400"></i>
+                  <h4 class="font-black text-lg text-white">Your Survival Backpack (${state.backpack.length}/3 Items)</h4>
+                </div>
+                ${state.backpack.length > 0 ? `
+                  <button
+                    onclick="emptyBackpack()"
+                    class="text-xs text-slate-400 hover:text-rose-400 font-semibold cursor-pointer"
+                  >
+                    Empty Backpack
+                  </button>
+                ` : ''}
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                ${[0, 1, 2].map(slotIndex => {
+                  const item = state.backpack[slotIndex];
+                  return `
+                    <div class="rounded-2xl p-4 border-2 flex items-center justify-between min-h-[76px] transition ${
+                      item
+                        ? 'bg-emerald-500/15 border-emerald-400 text-white'
+                        : 'bg-slate-950/60 border-dashed border-slate-700 text-slate-500'
+                    }">
+                      ${item ? `
+                        <div class="flex items-center gap-3">
+                          <span class="text-3xl">${item.emoji}</span>
+                          <div>
+                            <p class="font-bold text-sm text-white">${item.name}</p>
+                            <p class="text-xs text-emerald-300">Explain how you use it!</p>
+                          </div>
+                        </div>
+                        <button
+                          onclick="toggleBackpackItem('${item.id}')"
+                          class="p-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 cursor-pointer"
+                        >
+                          <i data-lucide="x" class="w-4 h-4"></i>
+                        </button>
+                      ` : `
+                        <span class="text-xs font-bold uppercase tracking-wider mx-auto">
+                          Empty Slot #${slotIndex + 1}
+                        </span>
+                      `}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <!-- 12 Weird Items Grid -->
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">
+                Choose ONLY 3 items from the room before you run:
+              </p>
+              <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                ${SURVIVAL_ITEMS.map(item => {
+                  const isSelected = state.backpack.some(i => i.id === item.id);
+                  const isDisabled = !isSelected && state.backpack.length >= 3;
+                  return `
+                    <button
+                      onclick="toggleBackpackItem('${item.id}')"
+                      ${isDisabled ? 'disabled' : ''}
+                      class="p-4 rounded-2xl border-2 text-left transition-all flex flex-col justify-between cursor-pointer ${
+                        isSelected
+                          ? 'bg-emerald-600/25 border-emerald-400 scale-[1.02] shadow-lg shadow-emerald-500/10'
+                          : isDisabled
+                          ? 'bg-slate-900/40 border-slate-800/60 opacity-40 cursor-not-allowed'
+                          : 'bg-slate-900 border-slate-800 hover:border-emerald-500/50 hover:bg-slate-800/80'
+                      }"
+                    >
+                      <div class="flex items-center justify-between mb-2">
+                        <span class="text-3xl">${item.emoji}</span>
+                        ${isSelected ? `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>` : ''}
+                      </div>
+                      <div>
+                        <p class="font-bold text-sm text-white leading-tight">${item.name}</p>
+                        <p class="text-xs text-slate-400 mt-0.5">${item.desc}</p>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // Initialize Lucide icons after DOM update
+      lucide.createIcons();
+    }
+
+    // ==========================================
+    // INITIALIZE APP ON LOAD
+    // ==========================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderNav();
+      renderStage();
+      renderVocabList();
+    });
+  </script>
+</body>
+</html>
